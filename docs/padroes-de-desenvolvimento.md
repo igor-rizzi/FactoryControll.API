@@ -1,10 +1,15 @@
 # Padrão de desenvolvimento — APIs .NET
 
 Este documento é a **referência oficial** de arquitetura, código, segurança e testes dos nossos projetos de back-end .NET.
-O FactoryControll é a implementação de referência: quando houver dúvida, o código deste repositório mostra o padrão aplicado.
+A implementação de referência é o [FactoryControll.API](https://github.com/igor-rizzi/FactoryControll.API): os exemplos deste
+documento (`Reembolso`, `Colaborador`, `Cargo`...) vêm dele e, quando houver dúvida, o código dele mostra o padrão aplicado.
 
 Ele vale igualmente para pessoas e para ferramentas de IA. Os agentes leem as regras resumidas em [`AGENTS.md`](../AGENTS.md),
-que aponta para cá. **Se uma regra mudar, atualize este documento no mesmo PR.**
+que aponta para cá.
+
+> **Fonte única:** este documento e o bloco de regras do `AGENTS.md` e do `CLAUDE.md` são mantidos no repositório
+> [`igor-rizzi/ai-patterns`](https://github.com/igor-rizzi/ai-patterns) e sincronizados em cada projeto por um PR automático.
+> **Não edite a cópia de um projeto:** altere no ai-patterns, e a mudança chega a todos os projetos.
 
 > Palavras-chave: **DEVE** = obrigatório; **NÃO DEVE** = proibido; **DEVERIA** = recomendado, desvios precisam de justificativa no PR.
 
@@ -55,8 +60,8 @@ que aponta para cá. **Se uma regra mudar, atualize este documento no mesmo PR.*
 
 ```
 /
-├── AGENTS.md                      # regras para agentes de IA (resumo deste documento)
-├── CLAUDE.md                      # importa o AGENTS.md (Claude Code)
+├── AGENTS.md                      # regras para agentes de IA: parte local + bloco sincronizado do ai-patterns
+├── CLAUDE.md                      # importa o AGENTS.md (Claude Code); bloco sincronizado do ai-patterns
 ├── Directory.Build.props          # TargetFramework, Nullable, warnings como erro, auditoria NuGet...
 ├── Directory.Packages.props       # versão de TODOS os pacotes (Central Package Management)
 ├── .editorconfig                  # estilo aplicado no build
@@ -64,7 +69,8 @@ que aponta para cá. **Se uma regra mudar, atualize este documento no mesmo PR.*
 ├── dotnet-tools.json              # ferramentas locais (dotnet-ef)
 ├── docker-compose.yml             # dependências locais (Postgres, RabbitMQ, Mailpit)
 ├── <Projeto>.slnx
-├── docs/
+├── .github/workflows/             # CI e sincronizar-padroes.yml (PR automático com as regras do ai-patterns)
+├── docs/                          # padroes-de-desenvolvimento.md (sincronizado do ai-patterns)
 ├── src/
 │   ├── <Projeto>.Domain/          # regras de negócio puras
 │   ├── <Projeto>.Application/     # casos de uso + contratos (interfaces) que a infraestrutura implementa
@@ -101,7 +107,7 @@ Na **Application**, na **Infrastructure** e nos **workers**, cada pasta de featu
 - `Common/` segue a mesma regra (`Common/Interfaces/IUnitOfWork.cs`, `Common/Models/ResultadoPaginado.cs`, `Common/Services/ModelosEmail.cs`).
 - Tipo que não é interface, model nem service vai para uma pasta com o nome do tipo: `Constantes/` (`Permissoes`, `Perfis`, `TiposDeClaim`) e `Excecoes/`.
 - Crie apenas as subpastas que tiverem arquivos.
-- O `namespace` acompanha a pasta: `FactoryControll.Application.Reembolsos.Services`, `FactoryControll.Infrastructure.Mensageria.Interfaces`.
+- O `namespace` acompanha a pasta: `<Projeto>.Application.Reembolsos.Services`, `<Projeto>.Infrastructure.Mensageria.Interfaces`.
 
 As demais camadas têm organização própria:
 
@@ -419,7 +425,7 @@ Regras: **não** crie novos tipos de exceção sem necessidade. **Não** capture
 ## 14. Configuração e ambientes
 
 - Padrão **Options**: uma classe `<Assunto>Options` com `const string Secao`, registrada com `AddOptions<T>().Bind(...)`, validada na subida quando for crítica. Nunca leia `IConfiguration["..."]` espalhado pelo código.
-- Ambientes: `Development` (local), `Testing` (testes de integração), `Production`. Variáveis de ambiente usam `__` como separador (`ConnectionStrings__FactoryControllDbContext`, `Jwt__Chave`).
+- Ambientes: `Development` (local), `Testing` (testes de integração), `Production`. Variáveis de ambiente usam `__` como separador (`ConnectionStrings__<Projeto>DbContext`, `Jwt__Chave`).
 - `docker compose up -d` sobe tudo o que é preciso localmente (Postgres, RabbitMQ, Mailpit para ver os e-mails em `http://localhost:8025`).
 - Health check em `/health` (anônimo), incluindo o banco.
 
@@ -447,12 +453,14 @@ Regras: **não** crie novos tipos de exceção sem necessidade. **Não** capture
 ### 15.3 Comandos
 
 ```bash
-dotnet build FactoryControll.slnx                          # deve terminar com 0 avisos
-dotnet test --project tests/FactoryControll.UnitTests
+dotnet build <Projeto>.slnx                                # deve terminar com 0 avisos
+dotnet test --project tests/<Projeto>.UnitTests
 # Integração: usa Testcontainers (Docker) ou um PostgreSQL existente:
-FACTORYCONTROLL_TESTES_POSTGRES="Host=localhost;Port=5432;Username=postgres;Password=postgres" \
-  dotnet test --project tests/FactoryControll.IntegrationTests
+<PROJETO>_TESTES_POSTGRES="Host=localhost;Port=5432;Username=postgres;Password=postgres" \
+  dotnet test --project tests/<Projeto>.IntegrationTests
 ```
+
+Os comandos exatos de cada projeto ficam na seção "Comandos" do `AGENTS.md` dele.
 
 ---
 
@@ -468,7 +476,7 @@ FACTORYCONTROLL_TESTES_POSTGRES="Host=localhost;Port=5432;Username=postgres;Pass
    - `CentroDeCustoRequestValidator.cs`;
    - `CentrosDeCustoController.cs` (`[Route("api/centros-de-custo")]`, `[Authorize(Policy = ...)]`, herda `CrudController`).
 4. **Application**: nada. O `CrudService<T>` genérico já atende.
-5. **Testes de integração**: CRUD + validação + permissão (copie o padrão de `CargosTests`).
+5. **Testes de integração**: CRUD + validação + permissão (copie o padrão do teste listado em "Arquivos de referência" no `AGENTS.md`; no projeto de referência, `CargosTests`).
 6. Atualize o arquivo `.http`.
 
 ### 16.2 Cadastro com regra extra
@@ -518,13 +526,16 @@ Antes de adicionar um pacote, verifique: **licença**, manutenção ativa, vulne
 ## 18. Uso de IA no desenvolvimento
 
 As ferramentas de IA (Claude Code, Copilot, Cursor etc.) seguem **este mesmo padrão**. O arquivo [`AGENTS.md`](../AGENTS.md) é o contrato
-lido automaticamente pelos agentes. O `CLAUDE.md` apenas o importa. Regras para quem usa IA:
+lido automaticamente pelos agentes. O `CLAUDE.md` apenas o importa. Os dois têm um bloco sincronizado do `igor-rizzi/ai-patterns`
+(entre os marcadores `<!-- ai-patterns:inicio -->` e `<!-- ai-patterns:fim -->`) e uma parte local, do projeto: descrição,
+comandos e arquivos de referência. Regras para quem usa IA:
 
 - A pessoa que abre o PR é **responsável** pelo código gerado. Revise como se fosse código de outra pessoa.
-- Peça à IA para **seguir as receitas da seção 16** e citar os arquivos de referência ("faça igual a `CargosController`").
+- Peça à IA para **seguir as receitas da seção 16** e citar os arquivos de referência listados no `AGENTS.md` ("faça igual a `CargosController`").
 - Exija **evidência**: build sem avisos e testes verdes, executados na sessão. "Deve funcionar" não é evidência.
 - Não aceite: pacote novo sem justificativa, exceções engolidas, testes removidos ou enfraquecidos para passar, segredos em arquivos, mudança de arquitetura sem atualizar este documento.
-- Mudança de padrão: primeiro atualize este documento e o `AGENTS.md`, depois o código.
+- Mudança de padrão: primeiro altere este documento e o bloco do `AGENTS.md` no `igor-rizzi/ai-patterns`; a sincronização leva a mudança
+  aos projetos. Depois ajuste o código.
 
 ---
 
@@ -539,21 +550,23 @@ lido automaticamente pelos agentes. O `CLAUDE.md` apenas o importa. Regras para 
 - [ ] Erros via exceções padronizadas (seção 11); nenhum `try/catch` traduzindo erro em controller.
 - [ ] Migration revisada (SQL) quando houver mudança de modelo.
 - [ ] Nenhum segredo versionado; configuração nova documentada no `appsettings.json` (sem valor) e no README.
-- [ ] `.http`, README e este documento atualizados quando o comportamento ou o padrão mudar.
+- [ ] `.http` e README atualizados quando o comportamento mudar. Mudança de padrão é feita no `igor-rizzi/ai-patterns`, nunca só na cópia do projeto.
 - [ ] Commits no formato [Conventional Commits](https://www.conventionalcommits.org/pt-br/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`).
 
 ---
 
 ## 20. Como iniciar um projeto novo com este padrão
 
-1. Copie a estrutura de raiz: `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `global.json`, `dotnet-tools.json`, `.gitignore`, `docker-compose.yml`, `AGENTS.md`, `CLAUDE.md` e `docs/padroes-de-desenvolvimento.md`.
-2. Crie os projetos em `src/` e `tests/` com os nomes `<NovoProjeto>.<Camada>` e as mesmas referências entre eles (seção 3.1).
-3. Copie a base técnica e troque os namespaces:
+1. Copie do projeto de referência a estrutura de raiz: `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `global.json`, `dotnet-tools.json`, `.gitignore` e `docker-compose.yml`.
+2. Adote o `igor-rizzi/ai-patterns` (veja o README dele): o script cria o `AGENTS.md`, o `CLAUDE.md` e este documento.
+   Preencha a parte local do `AGENTS.md` (projeto, comandos, arquivos de referência) e adicione o workflow `sincronizar-padroes.yml`.
+3. Crie os projetos em `src/` e `tests/` com os nomes `<NovoProjeto>.<Camada>` e as mesmas referências entre eles (seção 3.1).
+4. Copie a base técnica do projeto de referência e troque os namespaces:
    - **InfraFramework** inteiro;
    - na **Application**: `Common/`, `Crud/`, `Identidade/`, `DependencyInjection.cs`;
    - na **InfraData**: `Contexto/`, `Repositorios/Repository.cs`, `PaginacaoExtensions.cs`, `Persistencia/`, `Identidade/`, `Inicializacao/`, `DependencyInjection.cs`;
    - na **Infrastructure**: `Autenticacao/` e, se houver filas, `Mensageria/`;
    - na **API**: `Common/`, `Configuracao/`, `Features/Autenticacao/`, `Program.cs`;
    - nos **testes**: `Infraestrutura/`.
-4. Ajuste `Perfis` e `Permissoes` ao novo negócio.
-5. Gere a migration inicial, suba o `docker compose` e confirme que build e testes estão verdes **antes** de escrever a primeira funcionalidade.
+5. Ajuste `Perfis` e `Permissoes` ao novo negócio.
+6. Gere a migration inicial, suba o `docker compose` e confirme que build e testes estão verdes **antes** de escrever a primeira funcionalidade.

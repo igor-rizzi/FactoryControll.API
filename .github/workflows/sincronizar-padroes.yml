@@ -1,0 +1,42 @@
+# Sincroniza as regras de desenvolvimento e de IA (AGENTS.md, CLAUDE.md e docs/padroes-de-desenvolvimento.md)
+# a partir de igor-rizzi/ai-patterns e abre um PR quando algo mudou.
+# Modelo mantido em igor-rizzi/ai-patterns/modelos/sincronizar-padroes.yml. Configuração: veja o README de lá.
+name: Sincronizar padrões de IA
+
+on:
+  schedule:
+    - cron: "23 10 * * 1" # segundas-feiras, 10:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sincronizar-padroes
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar o ai-patterns
+        env:
+          TOKEN: ${{ secrets.AI_PATTERNS_TOKEN }}
+        run: |
+          url="https://github.com/igor-rizzi/ai-patterns.git"
+          if [ -n "$TOKEN" ]; then
+            url="https://x-access-token:${TOKEN}@github.com/igor-rizzi/ai-patterns.git"
+          fi
+          git clone --quiet --depth 1 "$url" "$RUNNER_TEMP/ai-patterns" || {
+            echo "::error::Não foi possível baixar o igor-rizzi/ai-patterns. Ele é privado: crie o secret AI_PATTERNS_TOKEN (passo a passo no README do ai-patterns)."
+            exit 1
+          }
+
+      - name: Sincronizar e abrir PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/ai-patterns/scripts/sincronizar.sh" --abrir-pr

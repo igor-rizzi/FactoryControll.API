@@ -1,9 +1,5 @@
 # AGENTS.md — regras para agentes de IA
 
-Este arquivo é lido automaticamente por agentes de código (Claude Code, Codex, Copilot, Cursor etc.).
-A referência completa, com o porquê de cada regra, está em [`docs/padroes-de-desenvolvimento.md`](docs/padroes-de-desenvolvimento.md).
-**Em caso de conflito, o documento de padrões prevalece; se o padrão precisar mudar, altere os dois no mesmo PR.**
-
 ## Projeto
 
 API .NET 10 (ASP.NET Core + EF Core/PostgreSQL + Identity/JWT) para cadastros administrativos, colaboradores e reembolsos,
@@ -21,6 +17,22 @@ docker compose up -d                                    # Postgres, RabbitMQ e M
 dotnet tool restore && dotnet tool run dotnet-ef migrations add <Nome> \
   --project src/FactoryControll.InfraData --startup-project src/FactoryControll.InfraData --output-dir Migrations
 ```
+
+## Arquivos de referência
+
+- CRUD simples: `src/FactoryControll.API/Features/Administracao/Cargos/*`.
+- CRUD com regra: `src/FactoryControll.Application/Colaboradores/Services/ColaboradorService.cs`.
+- Fluxo próprio com escopo por usuário: `src/FactoryControll.API/Features/Reembolsos/ReembolsosController.cs`
+  + `src/FactoryControll.Application/Reembolsos/Services/ReembolsoService.cs`.
+- Testes de integração: `tests/FactoryControll.IntegrationTests/Cenarios/CargosTests.cs`.
+
+<!-- ai-patterns:inicio · bloco sincronizado de igor-rizzi/ai-patterns: não edite entre os marcadores, altere no ai-patterns -->
+## Padrão de desenvolvimento
+
+Este arquivo é lido automaticamente por agentes de código (Claude Code, Codex, Copilot, Cursor etc.).
+A referência completa, com o porquê de cada regra, está em [`docs/padroes-de-desenvolvimento.md`](docs/padroes-de-desenvolvimento.md).
+**Em caso de conflito, o documento de padrões prevalece.** O documento e este bloco vêm do repositório `igor-rizzi/ai-patterns`:
+para mudar uma regra, altere lá, nunca só a cópia deste projeto. As seções fora deste bloco são do projeto.
 
 ## Regras obrigatórias
 
@@ -62,14 +74,14 @@ dotnet tool restore && dotnet tool run dotnet-ef migrations add <Nome> \
 - Nunca apague, ignore (`Skip`) ou enfraqueça um teste para fazer o build passar.
 
 ## Antes de dizer "pronto"
-1. `dotnet build FactoryControll.slnx` com **0 avisos**.
+1. Build da solução (seção "Comandos") com **0 avisos**.
 2. Testes unitários **e** de integração verdes, executados nesta sessão (mostre o resumo).
 3. Migration gerada e o SQL revisado, se o modelo mudou.
-4. `.http`, README e `docs/padroes-de-desenvolvimento.md` atualizados se o contrato ou o padrão mudou.
+4. `.http` e README atualizados se o contrato mudou. Mudança de padrão é feita no `igor-rizzi/ai-patterns`.
 5. Relate claramente o que **não** foi verificado.
 
 ## Receitas
 Veja a seção 16 de [`docs/padroes-de-desenvolvimento.md`](docs/padroes-de-desenvolvimento.md):
 novo cadastro, cadastro com regra, nova permissão, nova integração externa.
-Arquivos de referência: `Features/Administracao/Cargos/*` (CRUD simples), `ColaboradorService` (CRUD com regra),
-`ReembolsosController` + `ReembolsoService` (fluxo próprio com escopo por usuário), `Cenarios/CargosTests.cs` (testes).
+Use como modelo os arquivos listados em "Arquivos de referência" neste `AGENTS.md`.
+<!-- ai-patterns:fim -->

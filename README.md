@@ -7,6 +7,8 @@ Os e-mails (convite e recuperação de senha) são enviados por um worker separa
 > 📐 **Padrão de desenvolvimento:** este repositório é a implementação de referência do nosso padrão de APIs .NET.
 > Leia [`docs/padroes-de-desenvolvimento.md`](docs/padroes-de-desenvolvimento.md) antes de contribuir.
 > Agentes de IA seguem o [`AGENTS.md`](AGENTS.md).
+> O documento e os blocos de regras do `AGENTS.md`/`CLAUDE.md` vêm do repositório `igor-rizzi/ai-patterns` e são atualizados
+> por PR automático (workflow `sincronizar-padroes`). Não edite as cópias: mude a regra no ai-patterns.
 
 ## Stack
 
