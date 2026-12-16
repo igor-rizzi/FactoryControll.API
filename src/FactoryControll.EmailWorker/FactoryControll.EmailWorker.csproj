@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <!-- EmailWorker: processo separado que consome a fila de e-mails e envia via SMTP. -->
+  <PropertyGroup>
+    <UserSecretsId>factorycontroll-emailworker</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FactoryControll.Contracts\FactoryControll.Contracts.csproj" />
+  </ItemGroup>
+</Project>

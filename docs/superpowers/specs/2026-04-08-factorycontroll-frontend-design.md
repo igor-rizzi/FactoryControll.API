@@ -46,13 +46,13 @@ Browser
 ### Autenticação e refresh token
 
 1. Usuário faz login com email + senha
-2. NextAuth chama `POST /api/Autenticacao/login` via credentials provider
+2. NextAuth chama `POST /api/autenticacao/login` via credentials provider (body `{ email, senha }`, resposta `{ token, expiraEm, tipo }`)
 3. JWT + refresh token ficam em cookie HTTP-only (nunca expostos ao JS)
 4. Interceptor Axios injeta `Authorization: Bearer <jwt>` em toda request
-5. Interceptor 401: chama `POST /api/Autenticacao/refresh-token`, atualiza cookie, refaz a request original
+5. Interceptor 401: chama `POST /api/autenticacao/refresh-token`, atualiza cookie, refaz a request original (**endpoint ainda não implementado** — até lá, 401 redireciona para `/login`)
 6. Falha no refresh: redireciona para `/login`
 
-> **Novo endpoint na API:** `POST /api/Autenticacao/refresh-token` será adicionado à FactoryControll.API como parte deste projeto. Body: `{ refreshToken: string }`. Response: `{ token, refreshToken, expiration }`.
+> **Novo endpoint na API (pendente):** `POST /api/autenticacao/refresh-token` será adicionado à FactoryControll.API como parte deste projeto. Body: `{ refreshToken: string }`. Response: `{ token, refreshToken, expiration }`.
 
 ### Controle de acesso por role
 
@@ -191,8 +191,8 @@ factorycontroll-web/
 ```
 Page.tsx
   → useQuery(queryKey, () => service.listar(params))   ← TanStack Query
-    → axios.get('/api/[endpoint]/listar', { params })  ← interceptor injeta Bearer
-      → FactoryControll.API                            ← resposta paginada
+    → axios.get('/api/[recurso]', { params: { pagina, tamanhoPagina } })  ← interceptor injeta Bearer
+      → FactoryControll.API  ← { itens, total, pagina, tamanhoPagina, totalPaginas }
 
 Mutation (criar/editar/deletar):
   → useMutation(() => service.inserir(data))
@@ -207,7 +207,7 @@ Mutation (criar/editar/deletar):
 | Situação | Comportamento |
 |---|---|
 | Loading | Skeleton nos cards/tabelas |
-| Erro de API | Toast vermelho com mensagem retornada pela API |
+| Erro de API | Toast vermelho com `title`/`detail` do ProblemDetails (RFC 9457); erros de campo (400) vêm em `errors` |
 | 401 (token expirado) | Interceptor Axios tenta refresh; se falhar → redirect `/login` |
 | 403 (sem permissão) | Redirect para `/unauthorized` |
 | Sucesso | Toast verde + invalidate query para atualizar lista |
@@ -218,12 +218,12 @@ Mutation (criar/editar/deletar):
 
 Além do frontend, uma alteração é necessária na API:
 
-1. **Novo endpoint:** `POST /api/Autenticacao/refresh-token`
+1. **Novo endpoint (pendente):** `POST /api/autenticacao/refresh-token`
    - Input: `{ refreshToken: string }`
    - Output: `{ token: string, refreshToken: string, expiration: DateTime }`
    - A API precisa gerar e armazenar refresh tokens na tabela de usuários (ou cache)
 
-2. **CORS:** atualizar origem permitida de `http://localhost:5173` para `http://localhost:3000` (porta padrão Next.js)
+2. **CORS:** ✅ configurável em `Cors:OrigensPermitidas` (em Development já inclui `http://localhost:3000`)
 
 ---
 

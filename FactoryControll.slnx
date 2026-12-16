@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="AGENTS.md" />
+    <File Path="CLAUDE.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="docker-compose.yml" />
+    <File Path="docs/padroes-de-desenvolvimento.md" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/FactoryControll.API/FactoryControll.API.csproj" />
+    <Project Path="src/FactoryControll.Application/FactoryControll.Application.csproj" />
+    <Project Path="src/FactoryControll.Contracts/FactoryControll.Contracts.csproj" />
+    <Project Path="src/FactoryControll.Domain/FactoryControll.Domain.csproj" />
+    <Project Path="src/FactoryControll.EmailWorker/FactoryControll.EmailWorker.csproj" />
+    <Project Path="src/FactoryControll.InfraData/FactoryControll.InfraData.csproj" />
+    <Project Path="src/FactoryControll.InfraFramework/FactoryControll.InfraFramework.csproj" />
+    <Project Path="src/FactoryControll.Infrastructure/FactoryControll.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FactoryControll.IntegrationTests/FactoryControll.IntegrationTests.csproj" />
+    <Project Path="tests/FactoryControll.UnitTests/FactoryControll.UnitTests.csproj" />
+  </Folder>
+</Solution>

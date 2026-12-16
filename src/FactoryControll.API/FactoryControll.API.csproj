@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- API: camada de apresentação (HTTP) e composition root (único lugar que conhece todas as camadas). -->
+  <PropertyGroup>
+    <UserSecretsId>factorycontroll-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FactoryControll.Application\FactoryControll.Application.csproj" />
+    <ProjectReference Include="..\FactoryControll.InfraData\FactoryControll.InfraData.csproj" />
+    <ProjectReference Include="..\FactoryControll.Infrastructure\FactoryControll.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FactoryControll.IntegrationTests" />
+  </ItemGroup>
+</Project>

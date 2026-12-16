@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infrastructure: integrações externas (mensageria, geração de JWT). Implementa os contratos da Application. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FactoryControll.Application\FactoryControll.Application.csproj" />
+    <ProjectReference Include="..\FactoryControll.Contracts\FactoryControll.Contracts.csproj" />
+  </ItemGroup>
+</Project>

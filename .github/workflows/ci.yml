@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-testes:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      FACTORYCONTROLL_TESTES_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=postgres
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restaurar
+        run: dotnet restore FactoryControll.slnx
+
+      # Warnings são erros (Directory.Build.props): estilo, nulabilidade e pacotes vulneráveis quebram o build.
+      - name: Build
+        run: dotnet build FactoryControll.slnx --no-restore --configuration Release
+
+      - name: Testes unitários
+        run: dotnet test --project tests/FactoryControll.UnitTests --no-build --configuration Release
+
+      - name: Testes de integração
+        run: dotnet test --project tests/FactoryControll.IntegrationTests --no-build --configuration Release
+
+      - name: Migrations pendentes
+        run: |
+          dotnet tool restore
+          dotnet tool run dotnet-ef migrations has-pending-model-changes \
+            --project src/FactoryControll.InfraData --startup-project src/FactoryControll.InfraData --configuration Release --no-build

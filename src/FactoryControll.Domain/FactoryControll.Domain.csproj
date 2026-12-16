@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain: regras de negócio puras. NÃO adicione referências a projetos ou pacotes de infraestrutura. -->
+</Project>

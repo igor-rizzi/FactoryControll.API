@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application: casos de uso e contratos (interfaces) que a infraestrutura implementa.
+       NÃO referencie EF Core, Npgsql, RabbitMQ, Identity ou ASP.NET Core aqui. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FactoryControll.Domain\FactoryControll.Domain.csproj" />
+    <ProjectReference Include="..\FactoryControll.InfraFramework\FactoryControll.InfraFramework.csproj" />
+  </ItemGroup>
+</Project>
