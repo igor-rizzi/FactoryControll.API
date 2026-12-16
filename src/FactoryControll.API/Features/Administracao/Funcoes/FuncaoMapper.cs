@@ -4,7 +4,7 @@ using FactoryControll.InfraFramework.DependencyInjection;
 
 namespace FactoryControll.API.Features.Administracao.Funcoes;
 
-internal sealed class FuncaoMapeador : IMapeadorCrud<Funcao, FuncaoRequest, FuncaoResponse>, ISingletonDependency
+internal sealed class FuncaoMapper : ICrudMapper<Funcao, FuncaoRequest, FuncaoResponse>, ISingletonDependency
 {
     public FuncaoResponse ParaResposta(Funcao funcao) => new(funcao.Id, funcao.Nome, funcao.Descricao);
 

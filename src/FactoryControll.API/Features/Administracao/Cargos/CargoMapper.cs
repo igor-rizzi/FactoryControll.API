@@ -4,7 +4,7 @@ using FactoryControll.InfraFramework.DependencyInjection;
 
 namespace FactoryControll.API.Features.Administracao.Cargos;
 
-internal sealed class CargoMapeador : IMapeadorCrud<Cargo, CargoRequest, CargoResponse>, ISingletonDependency
+internal sealed class CargoMapper : ICrudMapper<Cargo, CargoRequest, CargoResponse>, ISingletonDependency
 {
     public CargoResponse ParaResposta(Cargo cargo) => new(cargo.Id, cargo.Nome, cargo.Descricao);
 

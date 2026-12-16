@@ -13,5 +13,5 @@ namespace FactoryControll.API.Features.Colaboradores;
 [Authorize(Policy = Permissoes.AcessoTotal)]
 public sealed class ColaboradoresController(
     ICrudService<Colaborador> servico,
-    IMapeadorCrud<Colaborador, ColaboradorRequest, ColaboradorResponse> mapeador)
-    : CrudController<Colaborador, ColaboradorRequest, ColaboradorResponse>(servico, mapeador);
+    ICrudMapper<Colaborador, ColaboradorRequest, ColaboradorResponse> mapper)
+    : CrudController<Colaborador, ColaboradorRequest, ColaboradorResponse>(servico, mapper);

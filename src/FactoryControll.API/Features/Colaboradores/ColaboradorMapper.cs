@@ -4,8 +4,8 @@ using FactoryControll.InfraFramework.DependencyInjection;
 
 namespace FactoryControll.API.Features.Colaboradores;
 
-internal sealed class ColaboradorMapeador(TimeProvider relogio)
-    : IMapeadorCrud<Colaborador, ColaboradorRequest, ColaboradorResponse>, ISingletonDependency
+internal sealed class ColaboradorMapper(TimeProvider relogio)
+    : ICrudMapper<Colaborador, ColaboradorRequest, ColaboradorResponse>, ISingletonDependency
 {
     public ColaboradorResponse ParaResposta(Colaborador c) => new(
         c.Id, c.Cpf, c.Nome, c.Email, c.DataNascimento, c.DataAdmissao, c.DataRescisao, c.CargoId, c.FuncaoId,

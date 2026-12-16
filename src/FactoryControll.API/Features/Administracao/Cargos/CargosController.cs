@@ -10,5 +10,5 @@ namespace FactoryControll.API.Features.Administracao.Cargos;
 
 [Route("api/cargos")]
 [Authorize(Policy = Permissoes.AcessoTotal)]
-public sealed class CargosController(ICrudService<Cargo> servico, IMapeadorCrud<Cargo, CargoRequest, CargoResponse> mapeador)
-    : CrudController<Cargo, CargoRequest, CargoResponse>(servico, mapeador);
+public sealed class CargosController(ICrudService<Cargo> servico, ICrudMapper<Cargo, CargoRequest, CargoResponse> mapper)
+    : CrudController<Cargo, CargoRequest, CargoResponse>(servico, mapper);

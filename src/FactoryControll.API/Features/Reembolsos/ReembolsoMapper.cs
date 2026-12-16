@@ -3,7 +3,7 @@ using FactoryControll.Application.Reembolsos;
 namespace FactoryControll.API.Features.Reembolsos;
 
 /// <summary>Mapeamento manual entre os contratos HTTP e os comandos/modelos de leitura da Application.</summary>
-internal static class ReembolsoMapeamento
+internal static class ReembolsoMapper
 {
     public static SolicitacaoReembolso ParaComando(this SolicitarReembolsoRequest r) => new(
         r.ColaboradorId, r.TipoDespesaId, r.Titulo, r.Descricao, r.Valor, r.DataDespesa,

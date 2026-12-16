@@ -12,5 +12,5 @@ namespace FactoryControll.API.Features.Usuarios;
 [Authorize(Policy = Permissoes.AcessoTotal)]
 public sealed class UsuariosController(
     ICrudService<Usuario> servico,
-    IMapeadorCrud<Usuario, UsuarioRequest, UsuarioResponse> mapeador)
-    : CrudController<Usuario, UsuarioRequest, UsuarioResponse>(servico, mapeador);
+    ICrudMapper<Usuario, UsuarioRequest, UsuarioResponse> mapper)
+    : CrudController<Usuario, UsuarioRequest, UsuarioResponse>(servico, mapper);

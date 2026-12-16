@@ -10,5 +10,5 @@ namespace FactoryControll.API.Features.Administracao.Funcoes;
 
 [Route("api/funcoes")]
 [Authorize(Policy = Permissoes.AcessoTotal)]
-public sealed class FuncoesController(ICrudService<Funcao> servico, IMapeadorCrud<Funcao, FuncaoRequest, FuncaoResponse> mapeador)
-    : CrudController<Funcao, FuncaoRequest, FuncaoResponse>(servico, mapeador);
+public sealed class FuncoesController(ICrudService<Funcao> servico, ICrudMapper<Funcao, FuncaoRequest, FuncaoResponse> mapper)
+    : CrudController<Funcao, FuncaoRequest, FuncaoResponse>(servico, mapper);

@@ -161,13 +161,13 @@ HTTP → [Rate limit] → [JWT] → [Policy de permissão] → [FiltroDeValidaca
 | Controller | plural do recurso + `Controller` | `ReembolsosController` |
 | Contratos HTTP | `<Recurso>Request` / `<Recurso>Response`, ou verbo + `Request` | `CargoRequest`, `SolicitarReembolsoRequest` |
 | Validador | `<Tipo>Validator` | `CargoRequestValidator` |
-| Mapeador | `<Entidade>Mapeador` | `ColaboradorMapeador` |
+| Mapper | `<Entidade>Mapper` | `ColaboradorMapper` |
 | Options | `<Assunto>Options` com `const string Secao` | `JwtOptions.Secao = "Jwt"` |
 | Configuração EF | `<Entidade>Configuration` | `ReembolsoConfiguration` |
 | Exceção | sufixo `Exception` | `ConflitoException` |
 | Teste | `<Classe>Tests`, método em frase: `Acao_condicao_resultado` | `Reembolso_aprovado_nao_pode_ser_editado_nem_cancelado` |
 
-### 4.3 Estilo (aplicado pelo `.editorconfig` no build)
+### 4.3 Estilo (aplicado pelo `.editorconfig` no build e na revisão)
 
 - `namespace` com escopo de arquivo; `using` fora do namespace; sem `using` desnecessário.
 - **Um tipo por arquivo**. Exceção: os contratos HTTP de um recurso (`<Recurso>Contratos.cs`) e os comandos de um caso de uso (`Comandos<Recurso>.cs`), que são records pequenos e lidos juntos.
@@ -175,7 +175,8 @@ HTTP → [Rate limit] → [JWT] → [Policy de permissão] → [FiltroDeValidaca
 - Construtores primários para injeção de dependência.
 - `async` até o fim: todo método de I/O é `async`, recebe e **repassa** `CancellationToken` (CA2016 é erro de build).
 - Logs com `[LoggerMessage]` (source generator) e templates constantes (CA2254). **Nunca** interpolar string em log.
-- Nada de `#region`, código comentado ou `TODO` sem issue.
+- `#region` é permitido para agrupar membros, **desde que tudo o que estiver dentro dela corresponda ao que o nome indica**. Exemplo: `#region Private Methods` contém **apenas** métodos privados. Uma região com conteúdo diferente do nome deve ser corrigida (mova o membro ou renomeie a região).
+- Nada de código comentado ou `TODO` sem issue.
 - Comentários explicam **por quê**, não o quê. Comentário XML (`///`) em contratos públicos que não sejam óbvios.
 
 ---
@@ -188,7 +189,7 @@ Dentro dele, as classes são registradas **por marcador** (Scrutor), sem listas 
 | Marcador | Tempo de vida | Use para |
 |---|---|---|
 | `IScopedDependency` | Scoped (por requisição) | Serviços, repositórios, Unit of Work, qualquer coisa que use `DbContext`. |
-| `ISingletonDependency` | Singleton | Componentes sem estado ou thread-safe: mapeadores, gerador de JWT, conexão RabbitMQ. |
+| `ISingletonDependency` | Singleton | Componentes sem estado ou thread-safe: mappers, gerador de JWT, conexão RabbitMQ. |
 
 ```csharp
 internal sealed class ReembolsoRepository(FactoryControllDbContext contexto)
@@ -294,8 +295,8 @@ public void Aprovar()
 
 - **Request e Response separados** (`records` imutáveis). A entidade **nunca** é exposta nem recebida diretamente. Isso elimina *overposting*: campos como `status` ou `senha` simplesmente não existem no request.
 - Mapeamento **manual e explícito**:
-  - CRUD: `IMapeadorCrud<TEntity, TRequest, TResponse>` (`ParaResposta`, `Criar`, `Aplicar`), registrado como `ISingletonDependency`;
-  - fluxos explícitos: extensões estáticas (`ReembolsoMapeamento.ParaComando()`).
+  - CRUD: `<Entidade>Mapper` implementando `ICrudMapper<TEntity, TRequest, TResponse>` (`ParaResposta`, `Criar`, `Aplicar`), registrado como `ISingletonDependency`;
+  - fluxos explícitos: classe estática `<Entidade>Mapper` com métodos de extensão (`ReembolsoMapper.ParaComando()`).
 - Criar e alterar sempre passam pelo **construtor e métodos do domínio**.
 
 ### 9.3 Controllers
@@ -303,7 +304,7 @@ public void Aprovar()
 - **CRUD**: herde `CrudController<TEntity, TRequest, TResponse>` e declare só `[Route]` e `[Authorize(Policy = ...)]`. O controller fica com 3 a 5 linhas.
 - **Fluxos próprios**: controller explícito, mas igualmente fino: recebe o request, chama **um** método do serviço e mapeia a resposta.
 - Controller **NÃO DEVE** ter `try/catch`, `if` de regra de negócio, acesso a dados ou validação manual.
-- Organização **por funcionalidade**: `Features/<Area>/<Recurso>/` contém controller, contratos, mapeador e validadores.
+- Organização **por funcionalidade**: `Features/<Area>/<Recurso>/` contém controller, contratos, mapper e validadores.
 
 ---
 
@@ -436,7 +437,7 @@ FACTORYCONTROLL_TESTES_POSTGRES="Host=localhost;Port=5432;Username=postgres;Pass
 2. **InfraData**: `Configuracoes/CentroDeCustoConfiguration.cs` + migration (`dotnet ef migrations add AdicionaCentroDeCusto ...`). Revise o SQL.
 3. **API**: `Features/<Area>/CentrosDeCusto/`, com:
    - `CentroDeCustoContratos.cs` (`CentroDeCustoRequest`, `CentroDeCustoResponse`);
-   - `CentroDeCustoMapeador.cs` (`IMapeadorCrud<...>, ISingletonDependency`);
+   - `CentroDeCustoMapper.cs` (`ICrudMapper<...>, ISingletonDependency`);
    - `CentroDeCustoRequestValidator.cs`;
    - `CentrosDeCustoController.cs` (`[Route("api/centros-de-custo")]`, `[Authorize(Policy = ...)]`, herda `CrudController`).
 4. **Application**: nada. O `CrudService<T>` genérico já atende.
@@ -478,7 +479,7 @@ Antes de adicionar um pacote, verifique: **licença**, manutenção ativa, vulne
 
 | Evitar | Motivo | Alternativa |
 |---|---|---|
-| AutoMapper | v15+ com licença comercial; v14 com vulnerabilidade conhecida; esconde erros de mapeamento | Mapeamento manual (`IMapeadorCrud`, extensões) |
+| AutoMapper | v15+ com licença comercial; v14 com vulnerabilidade conhecida; esconde erros de mapeamento | Mapeamento manual (`<Entidade>Mapper`, `ICrudMapper`) |
 | MediatR | v13+ com licença comercial; indireção desnecessária para este porte | Serviços da Application injetados diretamente |
 | FluentAssertions | v8+ com licença comercial | `Assert` do xUnit |
 | MassTransit | v9+ com licença comercial | `RabbitMQ.Client` + `Contracts` |

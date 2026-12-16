@@ -4,7 +4,7 @@ using FactoryControll.InfraFramework.DependencyInjection;
 
 namespace FactoryControll.API.Features.Usuarios;
 
-internal sealed class UsuarioMapeador : IMapeadorCrud<Usuario, UsuarioRequest, UsuarioResponse>, ISingletonDependency
+internal sealed class UsuarioMapper : ICrudMapper<Usuario, UsuarioRequest, UsuarioResponse>, ISingletonDependency
 {
     public UsuarioResponse ParaResposta(Usuario u) => new(u.Id, u.Nome, u.Email, u.TipoUsuario, u.ColaboradorId);
 

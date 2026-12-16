@@ -12,5 +12,5 @@ namespace FactoryControll.API.Features.Administracao.TiposDespesa;
 [Authorize(Policy = Permissoes.AcessoTotal)]
 public sealed class TiposDespesaController(
     ICrudService<TipoDespesa> servico,
-    IMapeadorCrud<TipoDespesa, TipoDespesaRequest, TipoDespesaResponse> mapeador)
-    : CrudController<TipoDespesa, TipoDespesaRequest, TipoDespesaResponse>(servico, mapeador);
+    ICrudMapper<TipoDespesa, TipoDespesaRequest, TipoDespesaResponse> mapper)
+    : CrudController<TipoDespesa, TipoDespesaRequest, TipoDespesaResponse>(servico, mapper);

@@ -36,11 +36,12 @@ dotnet tool restore && dotnet tool run dotnet-ef migrations add <Nome> \
 - Entidades com setters `private`; altere por métodos de domínio. Tamanhos máximos como constantes da entidade.
 - `namespace` com escopo de arquivo, um tipo por arquivo (exceto `*Contratos.cs` e `Comandos*.cs`), classes `sealed`, implementações de infraestrutura `internal`.
 - Todo I/O é `async` e repassa `CancellationToken`. Hora atual via `TimeProvider`. Datas de calendário com `DateOnly`.
+- `#region` é permitido somente se todo o conteúdo corresponder ao nome (ex.: `#region Private Methods` só com métodos privados).
 - Logs com `[LoggerMessage]`; nunca registre senhas, tokens ou conteúdo de arquivos.
 - Versões de pacotes só em `Directory.Packages.props`. Não use AutoMapper, MediatR, FluentAssertions, MassTransit, Moq nem EF InMemory.
 
 ### API
-- CRUD: herde `CrudController<TEntity, TRequest, TResponse>` e crie `Contratos`, `Mapeador` (`IMapeadorCrud`) e `RequestValidator` em `Features/<Area>/<Recurso>/`.
+- CRUD: herde `CrudController<TEntity, TRequest, TResponse>` e crie `Contratos`, `<Entidade>Mapper` (`ICrudMapper`) e `RequestValidator` em `Features/<Area>/<Recurso>/`.
 - Rotas `api/<recursos-no-plural-kebab-case>`; POST → 201 + Location; DELETE → 204; ações de negócio → `POST /{id}/<acao>`.
 - Request e Response separados; **nunca** exponha ou receba entidades. Mapeamento manual.
 - Validação de entrada só com FluentValidation (o filtro global já executa). Sem `try/catch` nem `if (!ModelState.IsValid)` em controller.

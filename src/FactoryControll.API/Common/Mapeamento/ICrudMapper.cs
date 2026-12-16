@@ -5,7 +5,7 @@ namespace FactoryControll.API.Common.Mapeamento;
 /// o compilador acusa campos novos e a criação/alteração passa pelos construtores e métodos do domínio.
 /// Implementações são registradas por convenção (marque com ISingletonDependency).
 /// </summary>
-public interface IMapeadorCrud<TEntity, in TRequest, out TResponse>
+public interface ICrudMapper<TEntity, in TRequest, out TResponse>
 {
     TResponse ParaResposta(TEntity entidade);
 
