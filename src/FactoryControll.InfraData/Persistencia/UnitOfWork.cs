@@ -1,5 +1,5 @@
 using FactoryControll.Application.Common.Excecoes;
-using FactoryControll.Application.Common.Persistencia;
+using FactoryControll.Application.Common.Interfaces;
 using FactoryControll.InfraData.Contexto;
 using FactoryControll.InfraFramework.DependencyInjection;
 using Microsoft.EntityFrameworkCore;

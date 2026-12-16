@@ -1,4 +1,4 @@
-using FactoryControll.Application.Reembolsos;
+using FactoryControll.Application.Reembolsos.Models;
 
 namespace FactoryControll.API.Features.Reembolsos;
 

@@ -1,5 +1,5 @@
-using FactoryControll.Application.Common.Paginacao;
-using FactoryControll.Application.Common.Persistencia;
+using FactoryControll.Application.Common.Interfaces;
+using FactoryControll.Application.Common.Models;
 using FactoryControll.Domain.Common;
 using FactoryControll.InfraData.Contexto;
 using FactoryControll.InfraFramework.DependencyInjection;

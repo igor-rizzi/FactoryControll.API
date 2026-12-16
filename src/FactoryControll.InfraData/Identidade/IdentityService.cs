@@ -1,7 +1,8 @@
 using System.Text;
-using FactoryControll.Application.Common.Autorizacao;
+using FactoryControll.Application.Common.Constantes;
 using FactoryControll.Application.Common.Excecoes;
-using FactoryControll.Application.Identidade;
+using FactoryControll.Application.Identidade.Interfaces;
+using FactoryControll.Application.Identidade.Models;
 using FactoryControll.Domain.Entities.Usuarios;
 using FactoryControll.InfraData.Contexto;
 using FactoryControll.InfraFramework.DependencyInjection;

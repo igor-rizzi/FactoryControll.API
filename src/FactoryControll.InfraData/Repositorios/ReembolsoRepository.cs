@@ -1,5 +1,6 @@
-using FactoryControll.Application.Common.Paginacao;
-using FactoryControll.Application.Reembolsos;
+using FactoryControll.Application.Common.Models;
+using FactoryControll.Application.Reembolsos.Interfaces;
+using FactoryControll.Application.Reembolsos.Models;
 using FactoryControll.Domain.Entities.Reembolsos;
 using FactoryControll.InfraData.Contexto;
 using Microsoft.EntityFrameworkCore;

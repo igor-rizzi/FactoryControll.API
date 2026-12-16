@@ -87,6 +87,31 @@ Regras de build:
 - Vulnerabilidade em dependência **transitiva**: fixe a versão corrigida no `Directory.Packages.props`, na seção "Pins de segurança", com um comentário explicando o motivo. `CentralPackageTransitivePinningEnabled` já está ligado.
 - Cada `.csproj` tem um comentário de uma linha dizendo **o que a camada faz e o que não pode referenciar**.
 
+### 2.1 Pastas dentro dos projetos
+
+Na **Application**, na **Infrastructure** e nos **workers**, cada pasta de feature ou assunto separa os arquivos pelo papel de cada um:
+
+| Subpasta | Contém | Exemplo |
+|---|---|---|
+| `Interfaces/` | somente interfaces | `Reembolsos/Interfaces/IReembolsoService.cs` |
+| `Models/` | dados sem comportamento relevante: records, comandos, modelos de leitura, resultados, `Options` | `Reembolsos/Models/ComandosReembolso.cs` |
+| `Services/` | classes que executam o trabalho: serviços, implementações de interfaces, consumidores | `Reembolsos/Services/ReembolsoService.cs` |
+
+- Uma interface **NUNCA** fica na mesma pasta da sua implementação. Nomes parecidos lado a lado (`IReembolsoService` e `ReembolsoService`) confundem; a pasta diz o papel do arquivo antes do nome.
+- `Common/` segue a mesma regra (`Common/Interfaces/IUnitOfWork.cs`, `Common/Models/ResultadoPaginado.cs`, `Common/Services/ModelosEmail.cs`).
+- Tipo que não é interface, model nem service vai para uma pasta com o nome do tipo: `Constantes/` (`Permissoes`, `Perfis`, `TiposDeClaim`) e `Excecoes/`.
+- Crie apenas as subpastas que tiverem arquivos.
+- O `namespace` acompanha a pasta: `FactoryControll.Application.Reembolsos.Services`, `FactoryControll.Infrastructure.Mensageria.Interfaces`.
+
+As demais camadas têm organização própria:
+
+| Camada | Organização |
+|---|---|
+| Domain | `Entities/<Area>/` (enums em `Enums/`) e `Common/` (base de entidade, guardas, exceção de regra) |
+| InfraData | por papel técnico: `Configuracoes/`, `Contexto/`, `Repositorios/`, `Persistencia/`, `Identidade/`, `Inicializacao/`, `Migrations/` |
+| Contracts | por assunto: `Emails/`, `Mensageria/` |
+| API | `Features/<Area>/<Recurso>/` com as classes do recurso juntas (controller, contratos, mapper, validators), mais `Common/` e `Configuracao/` |
+
 ---
 
 ## 3. Arquitetura em camadas
@@ -170,7 +195,8 @@ HTTP → [Rate limit] → [JWT] → [Policy de permissão] → [FiltroDeValidaca
 ### 4.3 Estilo (aplicado pelo `.editorconfig` no build e na revisão)
 
 - `namespace` com escopo de arquivo; `using` fora do namespace; sem `using` desnecessário.
-- **Um tipo por arquivo**. Exceção: os contratos HTTP de um recurso (`<Recurso>Contratos.cs`) e os comandos de um caso de uso (`Comandos<Recurso>.cs`), que são records pequenos e lidos juntos.
+- **Um tipo por arquivo**. Exceção: os contratos HTTP de um recurso (`<Recurso>Contratos.cs`) e os comandos de um caso de uso (`Models/Comandos<Recurso>.cs`), que são records pequenos e lidos juntos.
+- Pastas e `namespace` conforme a seção 2.1: interface **nunca** na mesma pasta da implementação.
 - `sealed` por padrão em classes concretas; `internal` para implementações fora da Application (o registro por convenção enxerga tipos internos).
 - Construtores primários para injeção de dependência.
 - `async` até o fim: todo método de I/O é `async`, recebe e **repassa** `CancellationToken` (CA2016 é erro de build).
@@ -241,6 +267,7 @@ public void Aprovar()
 
 ### 7.2 Regras
 
+- Cada feature se organiza em `Interfaces/`, `Models/` e `Services/` (seção 2.1). Ex.: `Reembolsos/Interfaces/IReembolsoRepository.cs`, `Reembolsos/Models/ReembolsoResumo.cs`, `Reembolsos/Services/ReembolsoService.cs`.
 - Serviços recebem **entidades ou comandos** e devolvem **entidades ou modelos de leitura**. Nunca DTOs HTTP.
 - Validações que precisam do banco ficam aqui:
   - referência inexistente → `ValidacaoException("campoId", "...")` → **400** com o campo;
@@ -446,19 +473,19 @@ FACTORYCONTROLL_TESTES_POSTGRES="Host=localhost;Port=5432;Username=postgres;Pass
 
 ### 16.2 Cadastro com regra extra
 
-Igual ao anterior, mais uma classe `CentroDeCustoService : CrudService<CentroDeCusto>` na Application, sobrescrevendo `ValidarAntesDeSalvarAsync` (ou o método necessário). Adicione o caso em `RegistroDeDependenciasTests`.
+Igual ao anterior, mais uma classe `CentroDeCustoService : CrudService<CentroDeCusto>` em `Application/CentrosDeCusto/Services/`, sobrescrevendo `ValidarAntesDeSalvarAsync` (ou o método necessário). Adicione o caso em `RegistroDeDependenciasTests`.
 
 ### 16.3 Nova permissão
 
-1. Constante em `Permissoes` (+ `Todas`) e associação em `Permissoes.PorPerfil`.
+1. Constante em `Application/Common/Constantes/Permissoes.cs` (+ `Todas`) e associação em `Permissoes.PorPerfil`.
 2. Use em `[Authorize(Policy = Permissoes.NovaPermissao)]`: a policy é criada automaticamente.
 3. O seed sincroniza o banco na próxima subida. Usuários recebem a permissão no **próximo login**.
 4. Teste de integração cobrindo quem pode (200) e quem não pode (403).
 
 ### 16.4 Nova integração externa (ex.: armazenamento de arquivos)
 
-1. Interface na **Application** (`IArmazenamentoArquivos`).
-2. Implementação `internal sealed` na **Infrastructure**, com `<Assunto>Options` validado na subida.
+1. Interface na **Application**: `Common/Interfaces/IArmazenamentoArquivos.cs` (ou `<Feature>/Interfaces/`, se só uma feature usa).
+2. Implementação `internal sealed` na **Infrastructure**, em `Armazenamento/Services/`, com `ArmazenamentoOptions` em `Armazenamento/Models/`, validado na subida.
 3. Nos testes de integração, substitua por um fake em `ConfigureTestServices`, como a fila de e-mails.
 
 ---
@@ -506,6 +533,7 @@ lido automaticamente pelos agentes. O `CLAUDE.md` apenas o importa. Regras para 
 - [ ] `dotnet build` sem erros **e sem avisos**.
 - [ ] Testes unitários e de integração verdes; comportamento novo tem teste (bug corrigido tem teste que falhava antes).
 - [ ] Camadas respeitadas (seção 3); controller fino; nenhuma regra de negócio na API.
+- [ ] Pastas e namespaces conforme a seção 2.1 (`Interfaces/`, `Models/`, `Services/`).
 - [ ] Contratos Request/Response; nenhuma entidade exposta; nenhum campo sensível na resposta.
 - [ ] Endpoint novo com `[Authorize(Policy = ...)]` ou `[AllowAnonymous]` justificado; escopo de dados testado.
 - [ ] Erros via exceções padronizadas (seção 11); nenhum `try/catch` traduzindo erro em controller.

@@ -1,7 +1,7 @@
 using FactoryControll.API.Common.Mapeamento;
 using FactoryControll.API.Common.Paginacao;
-using FactoryControll.Application.Common.Paginacao;
-using FactoryControll.Application.Crud;
+using FactoryControll.Application.Common.Models;
+using FactoryControll.Application.Crud.Interfaces;
 using FactoryControll.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
 

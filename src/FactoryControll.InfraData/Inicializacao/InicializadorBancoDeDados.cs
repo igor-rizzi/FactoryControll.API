@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using FactoryControll.Application.Common.Autorizacao;
+using FactoryControll.Application.Common.Constantes;
 using FactoryControll.InfraData.Contexto;
 using FactoryControll.InfraData.Identidade;
 using Microsoft.AspNetCore.Identity;

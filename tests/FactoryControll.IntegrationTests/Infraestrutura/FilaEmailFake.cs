@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using FactoryControll.Application.Common.Emails;
+using FactoryControll.Application.Common.Interfaces;
+using FactoryControll.Application.Common.Models;
 
 namespace FactoryControll.IntegrationTests.Infraestrutura;
 

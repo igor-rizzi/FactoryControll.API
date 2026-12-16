@@ -1,6 +1,8 @@
 using FactoryControll.Contracts.Mensageria;
-using FactoryControll.EmailWorker.Consumo;
-using FactoryControll.EmailWorker.Envio;
+using FactoryControll.EmailWorker.Consumo.Services;
+using FactoryControll.EmailWorker.Envio.Interfaces;
+using FactoryControll.EmailWorker.Envio.Models;
+using FactoryControll.EmailWorker.Envio.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
 

@@ -1,6 +1,6 @@
 using FactoryControll.Contracts.Mensageria;
-using FactoryControll.Infrastructure.Autenticacao;
 using FactoryControll.InfraFramework.DependencyInjection;
+using FactoryControll.Infrastructure.Autenticacao.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 

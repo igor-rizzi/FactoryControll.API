@@ -1,7 +1,10 @@
 using FactoryControll.Application;
-using FactoryControll.Application.Crud;
-using FactoryControll.Application.Reembolsos;
-using FactoryControll.Application.Usuarios;
+using FactoryControll.Application.Colaboradores.Services;
+using FactoryControll.Application.Crud.Interfaces;
+using FactoryControll.Application.Crud.Services;
+using FactoryControll.Application.Reembolsos.Interfaces;
+using FactoryControll.Application.Reembolsos.Services;
+using FactoryControll.Application.Usuarios.Services;
 using FactoryControll.Domain.Entities.Administracao;
 using FactoryControll.Domain.Entities.Colaboradores;
 using FactoryControll.Domain.Entities.Usuarios;
@@ -28,7 +31,7 @@ public class RegistroDeDependenciasTests
 
     [Theory]
     [InlineData(typeof(ICrudService<Usuario>), typeof(UsuarioService))]
-    [InlineData(typeof(ICrudService<Colaborador>), typeof(FactoryControll.Application.Colaboradores.ColaboradorService))]
+    [InlineData(typeof(ICrudService<Colaborador>), typeof(ColaboradorService))]
     [InlineData(typeof(IReembolsoService), typeof(ReembolsoService))]
     public void Servicos_especializados_sao_registrados_pelo_tipo_fechado(Type servico, Type implementacao)
     {

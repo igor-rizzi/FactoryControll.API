@@ -1,4 +1,4 @@
-using FactoryControll.Application.Common.Configuracoes;
+using FactoryControll.Application.Common.Models;
 using FactoryControll.InfraFramework.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

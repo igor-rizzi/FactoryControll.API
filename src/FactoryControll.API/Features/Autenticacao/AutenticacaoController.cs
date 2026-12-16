@@ -1,5 +1,5 @@
 using FactoryControll.API.Configuracao;
-using FactoryControll.Application.Identidade;
+using FactoryControll.Application.Identidade.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

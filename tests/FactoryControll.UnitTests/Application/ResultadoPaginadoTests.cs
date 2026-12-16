@@ -1,4 +1,4 @@
-using FactoryControll.Application.Common.Paginacao;
+using FactoryControll.Application.Common.Models;
 
 namespace FactoryControll.UnitTests.Application;
 

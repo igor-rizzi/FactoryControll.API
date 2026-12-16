@@ -1,6 +1,6 @@
 using FactoryControll.API.Common.Seguranca;
-using FactoryControll.Application.Common.Autorizacao;
-using FactoryControll.Infrastructure.Autenticacao;
+using FactoryControll.Application.Common.Constantes;
+using FactoryControll.Infrastructure.Autenticacao.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

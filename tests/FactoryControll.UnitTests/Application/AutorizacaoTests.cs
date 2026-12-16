@@ -1,4 +1,4 @@
-using FactoryControll.Application.Common.Autorizacao;
+using FactoryControll.Application.Common.Constantes;
 using FactoryControll.Domain.Entities.Usuarios.Enums;
 
 namespace FactoryControll.UnitTests.Application;

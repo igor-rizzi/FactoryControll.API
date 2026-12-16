@@ -30,6 +30,8 @@ dotnet tool restore && dotnet tool run dotnet-ef migrations add <Nome> \
 - Regra de negócio fica no **domínio** (invariantes) ou na **Application** (regras que dependem de dados, escopo do usuário, transações). Nunca na API.
 - Repositórios devolvem dados materializados, **nunca `IQueryable`**.
 - Registro de DI **por convenção**: implemente `IScopedDependency` (padrão) ou `ISingletonDependency`. Não adicione `AddScoped` manual para serviços da aplicação.
+- Pastas na Application, Infrastructure e workers: cada feature/assunto, **inclusive `Common/`**, separa os arquivos em `Interfaces/`, `Models/` e `Services/`.
+  Outros tipos ficam em pasta com o nome do tipo (`Constantes/`, `Excecoes/`). Interface **nunca** na mesma pasta da implementação. O `namespace` acompanha a pasta.
 
 ### Código
 - Domínio em português, termos técnicos em inglês (`Repository`, `Controller`, `Request`, `Options`).

@@ -1,4 +1,4 @@
-using FactoryControll.Application.Common.Emails;
+using FactoryControll.Application.Common.Services;
 
 namespace FactoryControll.UnitTests.Application;
 

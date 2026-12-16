@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
-using FactoryControll.Application.Common.Autorizacao;
-using FactoryControll.Application.Common.Seguranca;
+using FactoryControll.Application.Common.Constantes;
+using FactoryControll.Application.Common.Interfaces;
 using FactoryControll.InfraFramework.DependencyInjection;
 
 namespace FactoryControll.API.Common.Seguranca;

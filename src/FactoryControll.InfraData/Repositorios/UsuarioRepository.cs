@@ -1,4 +1,4 @@
-using FactoryControll.Application.Usuarios;
+using FactoryControll.Application.Usuarios.Interfaces;
 using FactoryControll.Domain.Entities.Usuarios;
 using FactoryControll.InfraData.Contexto;
 using Microsoft.EntityFrameworkCore;
