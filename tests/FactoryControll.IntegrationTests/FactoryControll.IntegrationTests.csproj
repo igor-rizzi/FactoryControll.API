@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes de integração: API real (WebApplicationFactory) + PostgreSQL real. Só fronteiras externas são substituídas. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FactoryControll.API\FactoryControll.API.csproj" />
+  </ItemGroup>
+</Project>

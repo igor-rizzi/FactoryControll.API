@@ -1,0 +1,117 @@
+# Requisições de exemplo (VS Code REST Client / Visual Studio / Rider).
+# 1) Execute "Login" e copie o token para a variável @token.
+@baseUrl = http://localhost:5137
+@token = cole-o-token-aqui
+
+### Login (credenciais do SeedAdmin em appsettings.Development.json)
+POST {{baseUrl}}/api/autenticacao/login
+Content-Type: application/json
+
+{
+  "email": "admin@factorycontroll.local",
+  "senha": "Admin@Local123"
+}
+
+### Recuperar senha (sempre 202)
+POST {{baseUrl}}/api/autenticacao/recuperar-senha
+Content-Type: application/json
+
+{ "email": "admin@factorycontroll.local" }
+
+### Redefinir senha (email e token vêm do link do e-mail — veja o Mailpit em http://localhost:8025)
+POST {{baseUrl}}/api/autenticacao/redefinir-senha
+Content-Type: application/json
+
+{
+  "email": "admin@factorycontroll.local",
+  "token": "token-do-link",
+  "novaSenha": "NovaSenha@123",
+  "confirmacaoNovaSenha": "NovaSenha@123"
+}
+
+### Listar cargos (paginado)
+GET {{baseUrl}}/api/cargos?pagina=1&tamanhoPagina=20
+Authorization: Bearer {{token}}
+
+### Criar cargo
+POST {{baseUrl}}/api/cargos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Analista", "descricao": "Analista de sistemas" }
+
+### Atualizar cargo
+PUT {{baseUrl}}/api/cargos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Analista Sênior", "descricao": "Analista de sistemas sênior" }
+
+### Remover cargo
+DELETE {{baseUrl}}/api/cargos/1
+Authorization: Bearer {{token}}
+
+### Criar tipo de despesa
+POST {{baseUrl}}/api/tipos-despesa
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "descricao": "Transporte" }
+
+### Criar colaborador (cria usuário + acesso e envia convite por e-mail)
+POST {{baseUrl}}/api/colaboradores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cpf": "529.982.247-25",
+  "nome": "Maria da Silva",
+  "email": "maria@factorycontroll.local",
+  "dataNascimento": "1990-05-10",
+  "dataAdmissao": "2020-01-15",
+  "cargoId": 1,
+  "funcaoId": 1
+}
+
+### Criar usuário (sem senha: o acesso é definido pelo convite)
+POST {{baseUrl}}/api/usuarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Ana Analista", "email": "ana@factorycontroll.local", "tipoUsuario": "AnalistaFinanceiro" }
+
+### Solicitar reembolso (comprovante em Base64: PDF, PNG ou JPEG até 5 MB)
+POST {{baseUrl}}/api/reembolsos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "colaboradorId": 1,
+  "tipoDespesaId": 1,
+  "titulo": "Táxi até o cliente",
+  "descricao": "Visita técnica",
+  "valor": 87.50,
+  "dataDespesa": "2026-03-09",
+  "comprovanteNomeArquivo": "recibo.pdf",
+  "comprovanteContentType": "application/pdf",
+  "comprovanteConteudo": "JVBERi0xLjQK"
+}
+
+### Listar reembolsos (colaborador vê só os próprios)
+GET {{baseUrl}}/api/reembolsos
+Authorization: Bearer {{token}}
+
+### Baixar comprovante
+GET {{baseUrl}}/api/reembolsos/1/comprovante
+Authorization: Bearer {{token}}
+
+### Aprovar / reprovar (Analista Financeiro ou Administrador)
+POST {{baseUrl}}/api/reembolsos/1/aprovar
+Authorization: Bearer {{token}}
+
+### Marcar como pago (Administrador)
+POST {{baseUrl}}/api/reembolsos/1/pagar
+Authorization: Bearer {{token}}
+
+### Health check
+GET {{baseUrl}}/health

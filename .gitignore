@@ -132,3 +132,13 @@ $RECYCLE.BIN/
 .DS_Store
 
 _NCrunch*
+# Segredos e configurações locais (use dotnet user-secrets ou variáveis de ambiente)
+.env
+*.local.json
+
+# Artefatos de sessões de ferramentas de IA
+.superpowers/**/state/
+
+# Resultados de testes e cobertura
+TestResults/
+coverage*.xml
